@@ -1,40 +1,148 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Alert,
+  RefreshControl,
+} from "react-native";
+import { getDatabase, ref, get } from "firebase/database";
 
-export default function comunidad() {
+export default function Comunidad() {
+  const [guiasPublicas, setGuiasPublicas] = useState([]);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await cargarGuiasPublicas();
+    setRefreshing(false);
+  };
+
+  useEffect(() => {
+    cargarGuiasPublicas();
+  }, []);
+
+  async function cargarGuiasPublicas() {
+    try {
+      const db = getDatabase();
+      const snapshot = await get(ref(db, "users"));
+
+      if (!snapshot.exists()) return;
+
+      const data = snapshot.val();
+      const todasLasGuias = [];
+
+      Object.keys(data).forEach((uid) => {
+        if (data[uid].guias) {
+          Object.keys(data[uid].guias).forEach((guiaId) => {
+            const guia = data[uid].guias[guiaId];
+
+            if (guia.publico === true) {
+              todasLasGuias.push({
+                id: guiaId,
+                ...guia,
+              });
+            }
+          });
+        }
+      });
+
+      setGuiasPublicas(todasLasGuias);
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Error", "No se pudieron cargar las guías");
+    }
+  }
+
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Comunidad</Text>
-        <Text style={styles.title}> 🏗️ EN CONSTRUCCION</Text>
-      </View>
-    </View>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          colors={[COLORS.accentOrange]} // Android
+          tintColor={COLORS.accentOrange} // iOS
+        />
+      }
+    >
+      <Text style={styles.title}>🌍 Guias Publicas </Text>
+
+      {guiasPublicas.length === 0 ? (
+        <Text style={styles.emptyText}>
+          No hay guías públicas todavía
+        </Text>
+      ) : (
+        guiasPublicas.map((guia) => (
+          <View key={guia.id} style={styles.guiaCard}>
+            <Text style={styles.guiaTitle}>
+              {guia.nombre}
+            </Text>
+
+            <Text style={styles.guiaInfo}>
+              📚 {guia.preguntas?.length || 0} preguntas
+            </Text>
+          </View>
+        ))
+      )}
+    </ScrollView>
   );
 }
 
+const COLORS = {
+  background: "#EEF2F7",
+  card: "#FFFFFF",
+  primaryText: "#2D3748",
+  secondaryText: "#718096",
+  accentOrange: "#E76F51",
+  accentYellow: "#F4C430",
+  softOrange: "rgba(231,111,81,0.12)",
+  softGray: "#E2E8F0",
+};
+
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: "#000000",
-    justifyContent: "center",
-    alignItems: "center",
+    padding: 20,
+    backgroundColor: COLORS.background,
+    flexGrow: 1,
   },
-  card: {
-    width: "85%",
-    backgroundColor: "#1A1A1A",
-    padding: 24,
-    borderRadius: 16,
-    alignItems: "center",
-  },
+
   title: {
-    color: "#FFFFFF",
-    fontSize: 22,
-    fontWeight: "700",
-    marginBottom: 8,
+    fontSize: 24,
+    fontWeight: "800",
+    color: COLORS.primaryText,
+    marginBottom: 20,
   },
-  subtitle: {
-    color: "#B3B3B3",
+
+  emptyText: {
+    color: COLORS.secondaryText,
     fontSize: 14,
-    textAlign: "center",
+  },
+
+  guiaCard: {
+    backgroundColor: COLORS.card,
+    padding: 20,
+    borderRadius: 18,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: COLORS.softGray,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+
+  guiaTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: COLORS.primaryText,
+    marginBottom: 6,
+  },
+
+  guiaInfo: {
+    fontSize: 14,
+    color: COLORS.secondaryText,
   },
 });

@@ -6,13 +6,11 @@ import {
   TextInput,
   TouchableOpacity,
   Image,
-  Platform, 
-  Alert
+  Platform,
+  Alert,
 } from "react-native";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../utils/firebaseConfig";
-
-import { onAuthStateChanged } from "firebase/auth"; // para mantener la secion activa despues checar
 
 export default function Login({ navigation }) {
   const [email, setEmail] = useState("");
@@ -21,12 +19,12 @@ export default function Login({ navigation }) {
   const [loading, setLoading] = useState(false);
 
   const showAlert = (title, message) => {
-      if (Platform.OS === "web") {
-        window.alert(`${title}\n\n${message}`);
-      } else {
-        Alert.alert(title, message);
-      }
-    };
+    if (Platform.OS === "web") {
+      window.alert(`${title}\n\n${message}`);
+    } else {
+      Alert.alert(title, message);
+    }
+  };
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -47,154 +45,184 @@ export default function Login({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {/* LOGO */}
-      <View style={styles.logoContainer}>
-        <Image
-          source={require("../assets/icon.png")} // ajusta la ruta
-          style={styles.logo}
-          resizeMode="contain"
-        />
-      </View>
+      <View style={styles.card}>
+        {/* LOGO */}
+        <View style={styles.logoContainer}>
+          <Image
+            source={require("../assets/icon.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+        </View>
 
-      <Text style={styles.title}>Bienvenido</Text>
-      <Text style={styles.subtitle}>Inicia sesión para continuar</Text>
+        <Text style={styles.title}>Bienvenido</Text>
+        <Text style={styles.subtitle}>Panel de administrador</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Correo electrónico"
-        placeholderTextColor="#999"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={setEmail}
-      />
-
-      <View style={styles.passwordContainer}>
         <TextInput
-          style={styles.passwordInput}
-          placeholder="Contraseña"
-          placeholderTextColor="#999"
-          secureTextEntry={!showPassword}
-          value={password}
-          onChangeText={setPassword}
+          style={styles.input}
+          placeholder="Correo electrónico"
+          placeholderTextColor="#A0AEC0"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={email}
+          onChangeText={setEmail}
         />
-        <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-          <Text style={styles.showText}>
-            {showPassword ? "Ocultar" : "Ver"}
+
+        <View style={styles.passwordContainer}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="Contraseña"
+            placeholderTextColor="#A0AEC0"
+            secureTextEntry={!showPassword}
+            value={password}
+            onChangeText={setPassword}
+          />
+          <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+            <Text style={styles.showText}>
+              {showPassword ? "Ocultar" : "Ver"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <TouchableOpacity
+          style={[styles.loginButton, loading && { opacity: 0.7 }]}
+          onPress={handleLogin}
+          disabled={loading}
+        >
+          <Text style={styles.loginText}>
+            {loading ? "Entrando..." : "Entrar"}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => navigation.navigate("Register")}>
+          <Text style={styles.createAccount}>
+            ¿No tienes cuenta? <Text style={styles.link}>Crear una</Text>
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => navigation.navigate("Register")}>
+          <Text style={styles.forgot}>
+            ¿Olvidaste tu contraseña?
           </Text>
         </TouchableOpacity>
       </View>
-
-      <TouchableOpacity
-        style={[styles.loginButton, loading && { opacity: 0.6 }]}
-        onPress={handleLogin}
-        disabled={loading}
-      >
-        <Text style={styles.loginText}>
-          {loading ? "Entrando..." : "Entrar"}
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-        <Text style={styles.createAccount}>
-          ¿No tienes cuenta? <Text style={styles.link}>Crear una</Text>
-        </Text>
-      </TouchableOpacity>
     </View>
   );
 }
 
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000000",
-    padding: 28,
+    backgroundColor: "#2D3748",
     justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+
+  card: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: "#C1C4CA",
+    padding: 40,
+    borderRadius: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 10,
   },
 
   logoContainer: {
     alignItems: "center",
-    marginBottom: 30,
+    marginBottom: 15,
   },
 
   logo: {
-    width: 120,
-    height: 120,
+    width: 100,
+    height: 100,
   },
-
 
   title: {
     fontSize: 30,
     fontWeight: "800",
-    color: "#FFFFFF",
-    marginBottom: 6,
-    letterSpacing: 1,
+    color: "#2D3748",
+    textAlign: "center",
+    marginBottom: 8,
   },
 
   subtitle: {
     fontSize: 15,
-    color: "#BFBFBF",
-    marginBottom: 36,
+    color: "#718096",
+    textAlign: "center",
+    marginBottom: 30,
   },
 
   input: {
-    backgroundColor: "transparent",
+    backgroundColor: "#F7FAFC",
     borderWidth: 1,
-    borderColor: "#FFFFFF",
-    color: "#FFFFFF",
-    padding: 16,
-    borderRadius: 14,
+    borderColor: "#E2E8F0",
+    padding: 15,
+    borderRadius: 12,
     marginBottom: 18,
-    fontSize: 16,
+    fontSize: 15,
   },
 
   passwordContainer: {
     flexDirection: "row",
+    backgroundColor: "#F7FAFC",
     borderWidth: 1,
-    borderColor: "#FFFFFF",
-    borderRadius: 14,
+    borderColor: "#E2E8F0",
+    borderRadius: 12,
     alignItems: "center",
-    paddingHorizontal: 16,
-    marginBottom: 28,
+    paddingHorizontal: 15,
+    marginBottom: 25,
   },
 
   passwordInput: {
     flex: 1,
-    color: "#FFFFFF",
-    paddingVertical: 16,
-    fontSize: 16,
+    paddingVertical: 15,
+    fontSize: 15,
   },
 
   showText: {
-    color: "#FFFFFF",
+    color: "#E76F51",
     fontWeight: "600",
-    opacity: 0.7,
   },
 
   loginButton: {
-    backgroundColor: "#FFFFFF",
-    paddingVertical: 16,
-    borderRadius: 16,
+    backgroundColor: "#E76F51",
+    paddingVertical: 15,
+    borderRadius: 12,
     alignItems: "center",
-    marginBottom: 22,
+    marginTop: 10,
+    shadowColor: "#E76F51",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 15,
   },
 
   loginText: {
-    color: "#000000",
+    color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "700",
-    letterSpacing: 0.5,
   },
 
   createAccount: {
-    color: "#BFBFBF",
+    marginTop: 25,
     textAlign: "center",
     fontSize: 14,
+    color: "#718096",
   },
 
   link: {
-    color: "#FFFFFF",
+    color: "#F4C430",
     fontWeight: "700",
+  },
+
+  forgot: {
+    marginTop: 15,
+    textAlign: "center",
+    fontSize: 13,
+    color: "#A0AEC0",
   },
 });

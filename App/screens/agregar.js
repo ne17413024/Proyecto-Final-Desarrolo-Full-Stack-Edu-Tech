@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  Switch,
 } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
 import { getDatabase, ref, push } from "firebase/database";
@@ -14,6 +15,7 @@ import { auth } from "../utils/firebaseConfig";
 
 export default function Agregar() {
   const [nombreGuia, setNombreGuia] = useState("");
+  const [publico, setPublico] = useState(false);
 
   const [preguntas, setPreguntas] = useState([
     {
@@ -65,19 +67,26 @@ export default function Agregar() {
     }
 
     const db = getDatabase();
-    const guiasRef = ref(db, "guias");
+
+    // 🔥 ahora se guarda dentro del usuario
+    const guiasRef = ref(
+      db,
+      `users/${auth.currentUser.uid}/guias`
+    );
 
     const nuevaGuia = {
       nombre: nombreGuia,
-      user: auth.currentUser.uid,
       creadaEn: Date.now(),
+      publico: publico, 
       preguntas: preguntas.map(({ open, ...rest }) => rest),
     };
 
     try {
       await push(guiasRef, nuevaGuia);
+
       Alert.alert("✅ Éxito", "Guía subida correctamente");
 
+      setPublico(false);
       setNombreGuia("");
       setPreguntas([
         {
@@ -96,7 +105,11 @@ export default function Agregar() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView 
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      nestedScrollEnabled={true}
+    >
 
       {/* NOMBRE GUIA */}
       <TextInput
@@ -106,6 +119,20 @@ export default function Agregar() {
         value={nombreGuia}
         onChangeText={setNombreGuia}
       />
+
+      {/* SWITCH PUBLICO */}
+      <View style={styles.switchContainer}>
+        <Text style={styles.switchLabel}>
+          Público: {publico ? "ON 🌍" : "OFF 🔒"}
+        </Text>
+
+        <Switch
+          value={publico}
+          onValueChange={setPublico}
+          trackColor={{ false: "#CBD5E0", true: "#E76F51" }}
+          thumbColor="#FFFFFF"
+        />
+      </View>
 
       {preguntas.map((item, index) => (
         <View key={index} style={styles.card}>
@@ -153,32 +180,34 @@ export default function Agregar() {
 
           {/* DROPDOWN */}
           <View style={{ zIndex: 1000 - index }}>
-            <DropDownPicker
-              open={item.open}
-              value={item.correcta}
-              items={[
-                { label: "Respuesta A", value: "a" },
-                { label: "Respuesta B", value: "b" },
-                { label: "Respuesta C", value: "c" },
-              ]}
-              setOpen={(open) =>
-                actualizarPregunta(index, "open", open)
-              }
-              setValue={(callback) =>
-                actualizarPregunta(
-                  index,
-                  "correcta",
-                  callback(item.correcta)
-                )
-              }
-              placeholder="Selecciona la respuesta correcta"
-              style={styles.dropdown}
-              dropDownContainerStyle={styles.dropdownContainer}
-              textStyle={{ color: COLORS.primaryText, fontWeight: "600" }}
-              placeholderStyle={{ color: "#94A3B8" }}
-              listItemLabelStyle={{ color: COLORS.primaryText }}
-              theme="LIGHT"
-            />
+          <DropDownPicker
+            open={item.open}
+            value={item.correcta}
+            items={[
+              { label: "Respuesta A", value: "a" },
+              { label: "Respuesta B", value: "b" },
+              { label: "Respuesta C", value: "c" },
+            ]}
+            setOpen={(open) =>
+              actualizarPregunta(index, "open", open)
+            }
+            setValue={(callback) =>
+              actualizarPregunta(
+                index,
+                "correcta",
+                callback(item.correcta)
+              )
+            }
+            placeholder="Selecciona la respuesta correcta"
+            style={styles.dropdown}
+            dropDownContainerStyle={styles.dropdownContainer}
+            dropDownDirection="TOP"   // 🔥 ESTA ES LA CLAVE
+            listMode="SCROLLVIEW"
+            textStyle={{ color: COLORS.primaryText, fontWeight: "600" }}
+            placeholderStyle={{ color: "#94A3B8" }}
+            listItemLabelStyle={{ color: COLORS.primaryText }}
+            theme="LIGHT"
+          />
           </View>
         </View>
       ))}
@@ -221,6 +250,24 @@ const styles = StyleSheet.create({
     fontSize: 18,
     marginBottom: 28,
     fontWeight: "700",
+  },
+
+  switchContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+
+  switchLabel: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: COLORS.primaryText,
   },
 
   card: {

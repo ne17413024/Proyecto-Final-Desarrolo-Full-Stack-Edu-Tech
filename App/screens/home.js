@@ -2,108 +2,135 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  TouchableOpacity,
-  FlatList,
   StyleSheet,
+  FlatList,
+  ActivityIndicator,
+  TouchableOpacity,
 } from "react-native";
 import { getDatabase, ref, onValue } from "firebase/database";
 import { auth } from "../utils/firebaseConfig";
+import { onAuthStateChanged } from "firebase/auth";
 
-export default function Home({ navigation }) {
+export default function Inicio({ navigation }) {
   const [guias, setGuias] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (usuario) => {
+      if (usuario) {
+        setUser(usuario);
+        cargarGuias(usuario.uid);
+      } else {
+        setUser(null);
+        setGuias([]);
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribeAuth();
+  }, []);
+
+  const cargarGuias = (uid) => {
     const db = getDatabase();
-    const guiasRef = ref(db, "guias");
+    const guiasRef = ref(db, `users/${uid}/guias`);
 
     onValue(guiasRef, (snapshot) => {
       const data = snapshot.val();
-      if (!data) return;
 
-      const uid = auth.currentUser.uid;
+      if (data) {
+        const lista = Object.keys(data).map((key) => ({
+          id: key,
+          ...data[key],
+        }));
+        setGuias(lista);
+      } else {
+        setGuias([]);
+      }
 
-      const guiasUsuario = Object.entries(data)
-        .filter(([_, guia]) => guia.user === uid)
-        .map(([id, guia]) => ({ id, ...guia }));
-
-      setGuias(guiasUsuario);
+      setLoading(false);
     });
-  }, []);
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  if (!user) {
+    return (
+      <View style={styles.center}>
+        <Text>Usuario no autenticado</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
-
-      <FlatList
-        data={guias}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={styles.card}
-            onPress={() =>
-              navigation.navigate("study", { guia: item })
-            }
-          >
-            <Text style={styles.guiaNombre}>{item.nombre}</Text>
-            <Text style={styles.preguntas}>
-              {item.preguntas.length} preguntas
-            </Text>
-          </TouchableOpacity>
-        )}
-        ListEmptyComponent={
-          <Text style={styles.empty}>No tienes guías aún</Text>
-        }
-      />
+      {guias.length === 0 ? (
+        <Text style={styles.empty}>No tienes guías aún</Text>
+      ) : (
+        <FlatList
+          data={guias}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.card}
+              onPress={() =>
+                navigation.navigate("study", { guia: item })
+              }
+            >
+              <Text style={styles.nombre}>{item.nombre}</Text>
+              <Text style={styles.fecha}>
+                {new Date(item.creadaEn).toLocaleDateString()}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+      )}
     </View>
   );
 }
 
-const COLORS = {
-  primaryDark: "#6a7c93",
-  accentOrange: "#E76F51",
-  accentYellow: "#F4C430",
-  lightCard: "#F4F6F8",
-  white: "#FFFFFF",
-  grayText: "#A0A7B1",
-};
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.primaryDark,
-    padding: 24,
-  },
-
-  card: {
-    backgroundColor: COLORS.lightCard,
     padding: 20,
-    borderRadius: 18,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 5,
+    backgroundColor: "#EEF2F7",
   },
-
-  guiaNombre: {
-    color: COLORS.primaryDark,
-    fontSize: 18,
+  title: {
+    fontSize: 24,
     fontWeight: "800",
-    letterSpacing: 0.4,
+    marginBottom: 20,
   },
-
-  preguntas: {
-    color: COLORS.accentOrange,
+  card: {
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+    borderRadius: 16,
+    marginBottom: 14,
+    elevation: 3,
+  },
+  nombre: {
+    fontSize: 18,
+    fontWeight: "700",
+  },
+  fecha: {
     marginTop: 6,
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 13,
+    color: "#718096",
   },
-
   empty: {
-    color: COLORS.grayText,
     textAlign: "center",
-    marginTop: 80,
+    marginTop: 40,
     fontSize: 16,
-    fontWeight: "500",
+    color: "#718096",
+  },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

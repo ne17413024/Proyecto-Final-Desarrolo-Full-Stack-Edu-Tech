@@ -7,6 +7,8 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+
+    
     "splash": {
       "image": "./assets/icon.png",
       "resizeMode": "contain",
@@ -20,10 +22,16 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.natananael.snackf7466b9f5954442e9449b0095b11551f"
     },
     "web": {
       "favicon": "./assets/icon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "66f48755-a139-4730-95ac-eeafd2fa4cf4"
+      }
     }
   }
 }

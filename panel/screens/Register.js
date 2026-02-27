@@ -5,15 +5,12 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  Platform, 
-  Alert
+  Platform,
+  Alert,
 } from "react-native";
 
-// ANTES LOS USABADA PARA REGISTRAR LOS USUARIOS
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../utils/firebaseConfig";
-
 export default function Register({ navigation }) {
+  const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -28,92 +25,110 @@ export default function Register({ navigation }) {
   };
 
   const handleRegister = async () => {
-  if (!email || !password || !confirmPassword) {
-    showAlert("Error", "Completa todos los campos");
-    return;
-  }
-
-  if (password !== confirmPassword || password.length < 6) {
-    showAlert("Error", "Las contraseñas no coinciden o la contraseña es muy corta minimo 6 caracteres");
-    return;
-  }
-
-  try {
-    setLoading(true);
-
-    const response = await fetch("https://ed9e38b87562.ngrok-free.app/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email,
-        password,
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      showAlert("Error", data.detail || "Error al registrar");
+    if (!nombre || !email || !password || !confirmPassword) {
+      showAlert("Error", "Completa todos los campos");
       return;
     }
 
-    showAlert("Cuenta creada", data.message);
-    navigation.goBack();
+    if (password !== confirmPassword || password.length < 6) {
+      showAlert(
+        "Error",
+        "Las contraseñas no coinciden o la contraseña es muy corta (mínimo 6 caracteres)"
+      );
+      return;
+    }
 
-  } catch (error) {
-    showAlert( "No se pudo conectar al servidor");
-  } finally {
-    setLoading(false);
-  }
-};
+    try {
+      setLoading(true);
 
+      const response = await fetch(
+        "https://dd2a-2800-6c0-3-00-1176.ngrok-free.app/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            nombre,
+            email,
+            password,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        showAlert("Error", data.detail || "Error al registrar");
+        return;
+      }
+
+      showAlert("Cuenta creada", "Usuario registrado correctamente");
+      navigation.goBack();
+    } catch (error) {
+      showAlert("Error", "No se pudo conectar al servidor");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Crear cuenta ✨</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Correo electrónico"
-        placeholderTextColor="#999"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={setEmail}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Contraseña"
-        placeholderTextColor="#999"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Confirmar contraseña"
-        placeholderTextColor="#999"
-        secureTextEntry
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-      />
-
-      <TouchableOpacity
-        style={styles.registerButton}
-        onPress={handleRegister}
-        disabled={loading}
-      >
-        <Text style={styles.registerText}>
-          {loading ? "Creando..." : "Crear cuenta"}
+      <View style={styles.card}>
+        <Text style={styles.title}>Crear cuenta</Text>
+        <Text style={styles.subtitle}>
+          Regístrate para acceder al panel
         </Text>
-      </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <Text style={styles.link}>Volver al login</Text>
-      </TouchableOpacity>
+        <TextInput
+          style={styles.input}
+          placeholder="Nombre completo"
+          placeholderTextColor="#A0AEC0"
+          value={nombre}
+          onChangeText={setNombre}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Correo electrónico"
+          placeholderTextColor="#A0AEC0"
+          autoCapitalize="none"
+          value={email}
+          onChangeText={setEmail}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Contraseña"
+          placeholderTextColor="#A0AEC0"
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Confirmar contraseña"
+          placeholderTextColor="#A0AEC0"
+          secureTextEntry
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+        />
+
+        <TouchableOpacity
+          style={[styles.registerButton, loading && { opacity: 0.7 }]}
+          onPress={handleRegister}
+          disabled={loading}
+        >
+          <Text style={styles.registerText}>
+            {loading ? "Creando..." : "Crear cuenta"}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Text style={styles.link}>Volver al login</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -121,51 +136,73 @@ export default function Register({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000000",
-    padding: 28,
+    backgroundColor: "#2D3748",
     justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+
+  card: {
+    width: "100%",
+    maxWidth: 450,
+    backgroundColor: "#939393",
+    padding: 40,
+    borderRadius: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 10,
   },
 
   title: {
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: "800",
-    color: "#FFFFFF",
-    marginBottom: 32,
-    letterSpacing: 1,
+    color: "#2D3748",
+    textAlign: "center",
+    marginBottom: 8,
+  },
+
+  subtitle: {
+    fontSize: 14,
+    color: "#718096",
+    textAlign: "center",
+    marginBottom: 30,
   },
 
   input: {
-    backgroundColor: "transparent",
+    backgroundColor: "#F7FAFC",
     borderWidth: 1,
-    borderColor: "#FFFFFF",
-    color: "#FFFFFF",
-    padding: 16,
-    borderRadius: 14,
+    borderColor: "#E2E8F0",
+    padding: 15,
+    borderRadius: 12,
     marginBottom: 18,
-    fontSize: 16,
+    fontSize: 15,
   },
 
   registerButton: {
-    backgroundColor: "#FFFFFF",
-    paddingVertical: 16,
-    borderRadius: 16,
+    backgroundColor: "#E76F51",
+    paddingVertical: 15,
+    borderRadius: 12,
     alignItems: "center",
-    marginTop: 8,
-    marginBottom: 22,
+    marginTop: 10,
+    shadowColor: "#E76F51",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 15,
   },
 
   registerText: {
-    color: "#000000",
+    color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "700",
-    letterSpacing: 0.5,
   },
 
   link: {
-    color: "#FFFFFF",
+    marginTop: 20,
     textAlign: "center",
     fontSize: 14,
-    fontWeight: "600",
-    opacity: 0.8,
+    color: "#F4C430",
+    fontWeight: "700",
   },
 });

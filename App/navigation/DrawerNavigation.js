@@ -4,16 +4,19 @@ import { createDrawerNavigator } from "@react-navigation/drawer";
 import { Ionicons } from "@expo/vector-icons";
 import { signOut } from "firebase/auth";
 import { auth } from "../utils/firebaseConfig";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import TabNavigation from "./TabNavigation";
 import ajustes from "../screens/ajustes";
 import profile from "../screens/profile";
+import QuizScreen from "../screens/QuizScreen";
 
 
 const Drawer = createDrawerNavigator();
 const { width } = Dimensions.get("window");
 
 export default function DrawerNavigation({ navigation }) {
+  const insets = useSafeAreaInsets();
   const handleLogout = () => {
     Alert.alert(
       "Cerrar sesión",
@@ -48,9 +51,13 @@ export default function DrawerNavigation({ navigation }) {
           fontWeight: "700",
           letterSpacing: 0.5,
         },
+        
+        drawerContentContainerStyle: {
+          paddingTop: insets.top + 20,
+        },
 
         drawerStyle: {
-          width: width * 0.75,
+          width: width * 0.62,
           backgroundColor: "#FFFFFF",
         },
 
@@ -97,6 +104,17 @@ export default function DrawerNavigation({ navigation }) {
           title: "ajustes",
           drawerIcon: ({ color, size }) => (
             <Ionicons name="cog-outline" size={size} color={color} />
+          ),
+        }}
+      />
+
+      <Drawer.Screen
+        name="QuizScreen"
+        component={QuizScreen}
+        options={{
+          title: "QuizScreen",
+          drawerIcon: ({ color, size }) => (
+            <Ionicons name="help-circle-outline" size={size} color={color} />
           ),
         }}
       />
