@@ -1,16 +1,48 @@
-# API de Avance-Proyecto
+# API de Proyecto-Final
 
-Esta es la componente API del Avance-Proyecto, construida con Python.
+Esta es la API del Avance-Proyecto, construida con Python y FastAPI. Proporciona servicios de autenticación y gestión de usuarios utilizando Firebase Authentication y Firebase Realtime Database.
+
+## Información del Servidor
+
+La API está alojada en **DonWeb** con las siguientes especificaciones:
+
+| Especificación | Detalle |
+|---------------|---------|
+| **Proveedor** | DonWeb |
+| **Sistema Operativo** | Debian 13 (Trixie) |
+| **vCPUs** | 1 |
+| **RAM** | 1 GB |
+| **Tipo** | VPS (Servidor Privado Virtual) |
+
+---
 
 ## Estructura del Proyecto
 
+```
+api/
+├── .gitignore          # Archivos ignorados por Git
+├── main.py             # Punto de entrada de la aplicación FastAPI
+├── README.md           # Documentación del proyecto
+└── .venv/              # Entorno virtual de Python
+```
+
 ### Archivos
 
-- **.gitignore**: Este archivo especifica archivos y directorios que deben ser ignorados por el control de versiones de Git. Actualmente ignora el archivo de clave de Firebase (`Avance-Proyecto/api/firebase-key.json`) para evitar que credenciales sensibles sean confirmadas en el repositorio.
+#### main.py
+Punto de entrada principal de la API. Contiene:
+- Configuración de FastAPI
+- Inicialización de Firebase Admin SDK
+- Configuración de CORS
+- Modelos de datos con Pydantic
+- Endpoints de la API
 
-- **main.py**: Este es el punto de entrada principal para la aplicación API en Python. Contiene la configuración de la aplicación FastAPI, incluyendo la inicialización de Firebase para autenticación, configuración de CORS para permitir solicitudes desde el frontend, definición de modelos de datos con Pydantic, y endpoints para el registro de usuarios.
+#### .gitignore
+Especifica archivos ignorados por Git:
+- Claves de Firebase (`firebase-key.json`)
+- Archivos sensibles de configuración
 
-- **.venv/**: Este directorio contiene el entorno virtual de Python para el proyecto, aislando dependencias y asegurando versiones consistentes de paquetes en diferentes entornos.
+#### .venv/
+Entorno virtual de Python que aísla las dependencias del proyecto.
 
 ## Tecnologías Utilizadas en la API
 
@@ -41,18 +73,114 @@ Esta API utiliza varias tecnologías modernas para proporcionar un servicio robu
 - **Uso en el proyecto**: Es el lenguaje base para toda la implementación de la API, aprovechando su simplicidad y extenso ecosistema de bibliotecas.
 - **Beneficios**: Facilita el desarrollo rápido, tiene una sintaxis clara y legible, y cuenta con una comunidad activa que proporciona soporte y actualizaciones continuas.
 
-## Endpoints
+### Uvicorn
+- **Descripción**: Uvicorn es un servidor ASGI (Asynchronous Server Gateway Interface) de alto rendimiento, diseñado específicamente para aplicaciones Python asíncronas. Es la implementación de referencia para servidores ASGI y está construido sobre `uvloop` y `httptools` para máxima velocidad.
+- **Uso en el proyecto**: Se utiliza como servidor para ejecutar la aplicación FastAPI en producción y desarrollo. Permite manejar múltiples solicitudes concurrentes de manera eficiente mediante operaciones asíncronas, lo que es esencial para APIs de alto rendimiento.
+- **Beneficios**: Ofrece rendimiento superior comparado con servidores WSGI tradicionales, soporta WebSockets y protocolos modernos, y se integra perfectamente con FastAPI para aprovechar sus capacidades asíncronas. Incluye características como recarga automática en desarrollo (`--reload`) y soporte para HTTP/1.1 y HTTP/2.
 
-Actualmente, la API cuenta con el siguiente endpoint implementado:
+### Firebase Realtime Database
+- **Descripción**: Firebase Realtime Database es una base de datos NoSQL alojada en la nube que permite almacenar y sincronizar datos en tiempo real entre usuarios. Los datos se almacenan en formato JSON y se sincronizan automáticamente con cada cliente conectado.
+- **Uso en el proyecto**: Se utiliza para almacenar la información de los usuarios registrados, incluyendo sus perfiles (`nombre`, `correo`), guías asociadas (`guias`) y estadísticas de uso (`estadisticas`). Cada usuario se almacena en una ruta única basada en su UID de Firebase Authentication.
+- **Beneficios**: Proporciona sincronización en tiempo real entre dispositivos, escalabilidad automática sin necesidad de gestionar servidores, persistencia de datos offline, y seguridad integrada mediante reglas de Firebase. La estructura de árbol JSON facilita el modelado de datos jerárquicos y relaciones entre entidades.
 
-- **POST /register**: Permite registrar un nuevo usuario en Firebase Authentication. Recibe un objeto JSON con `email` y `password`, valida los datos con Pydantic, y crea el usuario en Firebase. Retorna un mensaje de éxito y el UID del usuario creado. Maneja errores como correos electrónicos ya existentes.
+## Instalación y Uso Local
 
-## Despliegue
+### Requisitos Previos
 
-El despliegue de esta API fue realizado con Downweb, una plataforma de alojamiento web que ofrece servidores virtuales basados en Debian. Específicamente, la instancia utilizada cuenta con las siguientes especificaciones:
+- Python 3.8+
+- pip (gestor de paquetes de Python)
+- Archivo `firebase-key.json` (credenciales de Firebase Admin SDK)
 
-- **Sistema Operativo**: Debian 13 (la versión más reciente de Debian, que proporciona estabilidad, seguridad y un amplio repositorio de paquetes).
-- **Recursos**: 1 vCPU (un núcleo virtual de procesador) y 1 GB de RAM, lo cual es suficiente para aplicaciones ligeras como esta API, permitiendo un rendimiento eficiente sin sobrecargar el servidor.
+### Pasos de Instalación
+
+1. **Clonar o descargar el proyecto:**
+   ```bash
+   git clone <url-del-repositorio>
+   cd api
+   ```
+
+2. **Crear y activar entorno virtual:**
+   ```bash
+   # Crear entorno virtual
+   python -m venv .venv
+   
+   # Activar en Windows
+   .venv\Scripts\activate
+   
+   # Activar en Linux/Mac
+   source .venv/bin/activate
+   ```
+
+3. **Instalar dependencias:**
+   ```bash
+   pip install fastapi uvicorn firebase-admin pydantic
+   ```
+
+4. **Configurar Firebase:**
+   - Colocar el archivo `firebase-key.json` en la raíz del proyecto
+   - Este archivo contiene las credenciales del Firebase Admin SDK
+
+5. **Ejecutar la API:**
+   ```bash
+   uvicorn main:app --reload --host 0.0.0.0 --port 8000
+   ```
+
+6. **Acceder a la documentación:**
+   - Documentación interactiva (Swagger UI): http://localhost:8000/docs
+   - Documentación alternativa (ReDoc): http://localhost:8000/redoc
+
+---
+
+## Endpoints de la API
+
+### POST /register
+
+Registra un nuevo usuario en Firebase Authentication y crea su perfil en Realtime Database.
+
+#### Request
+```json
+{
+  "nombre": "Juan Pérez",
+  "email": "juan@example.com",
+  "password": "contraseñaSegura123"
+}
+```
+
+#### Response Exitosa (200)
+```json
+{
+  "message": "Usuario creado en Auth y Realtime Database",
+  "uid": "firebase-user-uid-aqui"
+}
+```
+
+#### Errores Comunes
+- **400**: El correo ya existe (`EmailAlreadyExistsError`)
+- **500**: Error interno del servidor
+
+#### Campos Requeridos
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `nombre` | string | Nombre completo del usuario |
+| `email` | EmailStr | Correo electrónico válido |
+| `password` | string | Contraseña del usuario |
+
+---
+
+## Despliegue en Producción (DonWeb VPS)
+
+El despliegue de esta API fue realizado en **DonWeb**, un proveedor de hosting que ofrece servidores VPS basados en Linux. La instancia actual cuenta con las siguientes especificaciones:
+
+| Recurso | Especificación |
+|---------|----------------|
+| **Proveedor** | DonWeb |
+| **Tipo** | VPS (Servidor Privado Virtual) |
+| **Sistema Operativo** | Debian 13 (Trixie) |
+| **Procesador** | 1 vCPU |
+| **Memoria RAM** | 1 GB |
+| **Almacenamiento** | SSD (según plan contratado) |
+
+Esta configuración es ideal para aplicaciones ligeras como esta API de FastAPI, proporcionando un rendimiento eficiente para gestión de autenticación y bases de datos en tiempo real.
 
 ### Tecnologías Utilizadas en el Despliegue
 
@@ -71,7 +199,7 @@ El despliegue de esta API fue realizado con Downweb, una plataforma de alojamien
 
 ### Proceso de Despliegue
 
-1. **Configuración del Servidor**: Se provisionó una instancia en Downweb con Debian 13, asegurando que el sistema esté actualizado y configurado con las dependencias necesarias (como Python, pip y las bibliotecas requeridas por FastAPI).
+1. **Configuración del Servidor**: Se provisionó una instancia en DonWeb con Debian 13, asegurando que el sistema esté actualizado y configurado con las dependencias necesarias (como Python, pip y las bibliotecas requeridas por FastAPI).
 
 2. **Instalación de Dependencias**: Se instalaron FastAPI, Uvicorn (el servidor ASGI recomendado para FastAPI), PM2 y Ngrok en el servidor.
 

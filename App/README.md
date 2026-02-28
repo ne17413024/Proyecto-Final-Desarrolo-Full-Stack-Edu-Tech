@@ -1,87 +1,472 @@
-# Avance Proyecto Desarrollo Full Stack
+<p align="center">
+  <img src="assets/icon.png" alt="Edu Tech Logo" width="120" height="120">
+</p>
 
-## Descripción del Proyecto
+# 📚 Edu Tech - Aplicación de Estudio Interactivo
 
-Este proyecto es una aplicación móvil desarrollada con React Native y Expo, diseñada para ayudar a los usuarios a crear y realizar cuestionarios o guías de estudio de manera interactiva. Los usuarios pueden registrarse, iniciar sesión, crear guías personalizadas con preguntas de opción múltiple (tres opciones cada una), y luego estudiarlas respondiendo las preguntas con retroalimentación visual inmediata sobre las respuestas correctas e incorrectas.
+## 📖 Descripción del Proyecto
 
-La aplicación permite a cada usuario gestionar sus propias guías de estudio, almacenadas en la nube mediante Firebase, asegurando que los datos sean persistentes y accesibles desde cualquier dispositivo.
+**Edu Tech** es una aplicación móvil desarrollada con **React Native** y **Expo**, diseñada para ayudar a los usuarios a crear, compartir y realizar cuestionarios o guías de estudio de manera interactiva. Los usuarios pueden registrarse, iniciar sesión, crear guías personalizadas con preguntas de opción múltiple (tres opciones cada una), estudiarlas con retroalimentación visual inmediata, y compartir su conocimiento con la comunidad.
 
-## Tecnologías Utilizadas
+La aplicación permite a cada usuario:
+- ✅ Gestionar sus propias guías de estudio personales
+- 📊 Visualizar estadísticas detalladas de su progreso
+- 🌍 Compartir guías públicamente con la comunidad
+- 🔔 Recibir notificaciones programadas para estudiar
+- 📱 Acceder desde cualquier dispositivo con sincronización en la nube
 
-- **React Native**: Framework principal para el desarrollo de la aplicación móvil, permitiendo crear interfaces nativas para iOS y Android desde un único código base.
-- **Expo**: Plataforma para el desarrollo, construcción y despliegue de aplicaciones React Native, facilitando el proceso de desarrollo y pruebas.
-- **Firebase**: 
-  - **Authentication**: Para el manejo de registro e inicio de sesión de usuarios.
-  - **Realtime Database**: Para almacenar y sincronizar las guías de estudio en tiempo real.
-- **React Navigation**: Librería para la navegación entre pantallas, incluyendo navegación por pestañas (tabs), cajón lateral (drawer) y pilas de navegación (stacks).
-- **React Native Dropdown Picker**: Componente para seleccionar la respuesta correcta al crear preguntas.
-- **Expo Vector Icons**: Para los iconos utilizados en la interfaz de usuario.
+Los datos se almacenan en **Firebase**, asegurando persistencia y accesibilidad desde cualquier dispositivo.
 
-## Pantallas de la Aplicación
+---
 
-La aplicación cuenta con las siguientes pantallas principales, organizadas en una estructura de navegación jerárquica:
+## 🚀 Despliegue y Descargas
 
-### Pantallas de Autenticación
-- **Login**: Pantalla de inicio de sesión donde los usuarios pueden ingresar con su correo electrónico y contraseña.
-- **Register**: Pantalla de registro para nuevos usuarios, permitiendo crear una cuenta con correo y contraseña.
+### 🌐 Versión Web
+La aplicación está desplegada y disponible en línea:
 
-### Pantallas Principales (Accesibles después de autenticación)
-- **Home**: Pantalla principal que muestra una lista de las guías de estudio creadas por el usuario actual. Cada guía se presenta como una tarjeta con el nombre y el número de preguntas. Al tocar una guía, se navega a la pantalla de estudio.
-- **Study**: Pantalla para realizar el cuestionario. Muestra las preguntas una por una con tres opciones de respuesta. Al seleccionar una opción, se proporciona retroalimentación visual:
-  - Verde: Respuesta correcta.
-  - Rojo: Respuesta incorrecta seleccionada.
-  - Amarillo: Respuesta correcta cuando se seleccionó una incorrecta.
-- **Agregar**: Pantalla para crear nuevas guías de estudio. Permite:
-  - Ingresar el nombre de la guía.
-  - Agregar múltiples preguntas, cada una con tres opciones de respuesta.
-  - Seleccionar la respuesta correcta para cada pregunta mediante un menú desplegable.
-  - Subir la guía completa a la base de datos.
-- **Settings**: Pantalla de configuración general de la aplicación (parte de la pila de ajustes).
-- **SettingsDetail**: Pantalla de detalles adicionales de configuración.
-- **Ajustes**: Pantalla de ajustes accesible desde el cajón lateral, posiblemente para configuraciones adicionales.
-- **Profile**: Pantalla de perfil del usuario, accesible desde el cajón lateral.
+**🔗 URL:** [https://avance-proyecto-dfs.netlify.app/](https://avance-proyecto-dfs.netlify.app/)
+
+### 📱 Versión Móvil (APK)
+Descarga la aplicación para Android e instálala directamente en tu dispositivo:
+
+**📥 Descargar APK:** [Enlace del APK próximamente](#)
+
+> **Nota:** El enlace para descargar el APK será agregado próximamente.
+
+---
+
+## 🛠️ Tecnologías Utilizadas
+
+### Framework Principal
+- **React Native** (v0.81.5): Framework para desarrollo de aplicaciones móviles nativas
+- **React** (v19.1.0): Biblioteca para construcción de interfaces
+- **Expo** (~54.0.32): Plataforma para desarrollo, construcción y despliegue
 
 ### Navegación
-- **Navegación Raíz**: Incluye las pantallas de Login y Register, y la aplicación principal.
-- **Navegación por Cajón (Drawer)**: Cajón lateral derecho con acceso a Ajustes y Perfil, además de la opción de cerrar sesión.
-- **Navegación por Pestañas (Tabs)**: Tres pestañas principales en la parte inferior:
-  - Home: Para ver las guías.
-  - Agregar: Para crear nuevas guías.
-  - Setting: Para acceder a la pila de configuraciones.
-- **Navegación en Pila (Stacks)**:
-  - Home Stack: Incluye Home y Study.
-  - Setting Stack: Incluye Settings y SettingsDetail.
+- **@react-navigation/native** (v7.1.28): Navegación principal
+- **@react-navigation/bottom-tabs** (v7.10.1): Navegación por pestañas
+- **@react-navigation/drawer** (v7.7.13): Navegación por cajón lateral
+- **@react-navigation/stack** (v7.6.16): Navegación en pila
+- **@react-navigation/native-stack** (^7.11.0): Navegación nativa en pila
+- **@react-navigation/elements** (2.9.5): Elementos de navegación compartidos
 
-## Funcionalidades Principales
+### Backend y Base de Datos
+- **Firebase** (v12.8.0):
+  - **Authentication**: Registro e inicio de sesión de usuarios
+  - **Realtime Database**: Almacenamiento y sincronización de guías en tiempo real
 
-- **Autenticación de Usuarios**: Registro e inicio de sesión seguro mediante Firebase Authentication.
-- **Creación de Guías**: Interfaz intuitiva para crear cuestionarios con preguntas de opción múltiple.
-- **Estudio Interactivo**: Modo de estudio con retroalimentación visual para aprender de los errores.
-- **Almacenamiento en la Nube**: Todas las guías se guardan en Firebase Realtime Database, asociadas al usuario.
-- **Navegación Fluida**: Transiciones suaves entre pantallas con React Navigation.
-- **Interfaz Oscura**: Diseño con tema oscuro para una experiencia visual cómoda.
-- **Cerrar Sesión**: Opción en el cajón lateral para salir de la cuenta.
+### UI/UX Componentes
+- **react-native-dropdown-picker** (v5.4.6): Selectores desplegables
+- **react-native-chart-kit** (v6.12.0): Gráficas y visualización de estadísticas
+- **react-native-svg** (v15.15.3): Gráficos vectoriales
+- **@expo/vector-icons**: Biblioteca de iconos vectoriales de Expo
 
-## Despliegue
+### Notificaciones y Utilidades
+- **expo-notifications** (~0.32.16): Notificaciones push locales
+- **expo-print** (~15.0.8): Generación de PDF
+- **expo-sharing** (~14.0.8): Compartir archivos
+- **react-native-view-shot** (v4.0.3): Captura de pantalla para PDF
+- **@react-native-async-storage/async-storage**: Almacenamiento local
+- **@react-native-community/datetimepicker**: Selector de fecha
 
-La aplicación ha sido desplegada en la web utilizando **Netlify**, y se puede acceder a ella en el siguiente enlace: [https://avance-proyecto-dfs.netlify.app/](https://avance-proyecto-dfs.netlify.app/).
+### Animaciones y Gestos
+- **react-native-gesture-handler** (~2.28.0): Manejo de gestos
+- **react-native-reanimated** (~4.1.1): Animaciones fluidas
+- **react-native-worklets** (0.5.1): Worklets para animaciones
 
-Además, se planea generar un archivo APK para su distribución en dispositivos Android, permitiendo una instalación nativa en móviles y tablets.
+### Seguridad y Contexto
+- **react-native-safe-area-context** (~5.6.0): Manejo de áreas seguras en dispositivos
+- **react-native-screens** (~4.16.0): Optimización de pantallas nativas
+- **@react-native-masked-view/masked-view** (0.3.2): Vistas con máscaras
 
-## Instalación y Uso (para Desarrolladores)
+### Desarrollo Web y Metro
+- **react-dom** (19.1.0): Renderizado para web
+- **react-native-web** (^0.21.0): Soporte web para React Native
+- **@expo/metro-runtime** (~6.1.2): Runtime de Metro para Expo
+- **expo-status-bar** (~3.0.9): Control de la barra de estado
 
-Si deseas contribuir o ejecutar el proyecto localmente:
+---
 
-1. Clona el repositorio.
-2. Instala las dependencias: `npm install`.
-3. Configura Firebase: Agrega tu configuración de Firebase en `utils/firebaseConfig.js`.
-4. Ejecuta la aplicación:
-   - Para web: `npm run web`.
-   - Para Android: `npm run android`.
-   - Para iOS: `npm run ios`.
+## 📁 Estructura de Carpetas
 
-Asegúrate de tener Expo CLI instalado y configurado.
+```
+📦 Edu Tech
+├── 📂 assets/                    # Recursos visuales
+│   ├── adaptive-icon.png         # Icono adaptativo Android
+│   ├── favicon.png               # Favicon web
+│   ├── icon.png                  # Icono principal
+│   ├── splash-icon.png           # Icono de splash screen
+│   └── wasd.png                  # Logo/recurso adicional
+│
+├── 📂 navigation/                # Configuración de navegación
+│   ├── RootNavigation.js         # Navegación raíz (Auth/Main)
+│   ├── TabNavigation.js          # Barra de pestañas inferior
+│   ├── DrawerNavigation.js       # Cajón lateral (Drawer)
+│   ├── homeStack.js              # Stack de navegación Home
+│   ├── comunidadStack.js         # Stack de navegación Comunidad
+│   └── settingStack.js           # Stack de navegación Ajustes
+│
+├── 📂 screens/                   # Pantallas de la aplicación
+│   ├── 📂 Comunidad/             # Funcionalidad de comunidad
+│   │   ├── comunidad.js          # Lista de guías públicas
+│   │   └── ver.js                # Detalle y clonación de guías
+│   │
+│   ├── 📂 Home/                  # Pantallas del área principal
+│   │   ├── home.js               # Pantalla principal (mis guías)
+│   │   ├── study.js              # Modo estudio de guías
+│   │   └── settings.js           # Configuración de guía individual
+│   │
+│   ├── agregar.js                # Crear nuevas guías
+│   ├── ajustes.js                # Ajustes generales (en construcción)
+│   ├── estadisticas.js           # Estadísticas y gráficas
+│   ├── login.js                  # Inicio de sesión
+│   ├── notificacion.js           # Gestión de notificaciones
+│   ├── profile.js                # Perfil de usuario
+│   ├── QuizScreen.js             # Modo quiz aleatorio
+│   └── Register.js               # Registro de usuarios
+│
+├── 📂 utils/                     # Utilidades y configuración
+│   └── firebaseConfig.js         # Configuración de Firebase
+│
+├── App.js                        # Punto de entrada de la app
+├── index.js                      # Registro del componente raíz
+├── app.json                      # Configuración de Expo
+├── eas.json                      # Configuración de EAS Build
+├── package.json                  # Dependencias del proyecto
+└── README.md                     # Documentación
+```
 
-## Contribución
+---
 
-Este proyecto es parte de un curso de Desarrollo Full Stack. Las contribuciones son bienvenidas, especialmente para mejorar la interfaz, agregar nuevas funcionalidades o optimizar el rendimiento.
+## 📱 Pantallas y Funcionalidades
+
+### 🔐 Pantallas de Autenticación
+
+#### Login (`screens/login.js`)
+- Pantalla de inicio de sesión
+- Ingreso con correo electrónico y contraseña
+- Enlace para recuperar contraseña
+- Navegación a registro
+
+#### Register (`screens/Register.js`)
+- Registro de nuevos usuarios
+- Creación de cuenta con correo y contraseña
+- Validación de campos
+
+### 🏠 Pantallas Principales (Navegación por Pestañas)
+
+#### Home (`screens/Home/home.js`)
+- **Pestaña Principal**: Lista de guías de estudio del usuario
+- Visualización de guías como tarjetas con nombre y número de preguntas
+- Acceso al modo estudio al tocar una guía
+- Navegación a configuración de guía
+- Interfaz oscura con diseño moderno
+
+#### Crear (`screens/agregar.js`)
+- **Pestaña Central**: Creación de nuevas guías
+- Ingreso del nombre de la guía
+- **Opción de visibilidad pública/privada**
+- Agregar múltiples preguntas con:
+  - Texto de la pregunta
+  - Tres opciones de respuesta (A, B, C)
+  - Selección de respuesta correcta mediante dropdown
+- Eliminación de preguntas individuales
+- Guardado en Firebase
+
+#### Estadísticas (`screens/estadisticas.js`)
+- **Pestaña de Análisis**: Visualización de progreso
+- Selector de guía para ver estadísticas
+- **Gráficas disponibles**:
+  - 📊 Gráfica de barras (respuestas correctas/incorrectas)
+  - 📈 Gráfica de línea (progreso por fecha)
+  - 🥧 Gráfica circular (distribución de resultados)
+- **Exportación a PDF** con captura de pantalla
+- Compartir estadísticas
+
+#### Comunidad (`screens/Comunidad/comunidad.js`)
+- **Pestaña Social**: Guías públicas de todos los usuarios
+- Lista de guías compartidas por la comunidad
+- Información del creador de cada guía
+- **Funcionalidad de refresco** (pull-to-refresh)
+- Navegación a detalle de guía para clonar
+
+### 📚 Pantallas de Estudio y Detalle
+
+#### Study (`screens/Home/study.js`)
+- **Modo Estudio Completo**: Responder todas las preguntas de una guía
+- Visualización de preguntas una por una
+- **Tres opciones de respuesta** con retroalimentación visual:
+  - 🟢 **Verde**: Respuesta correcta seleccionada
+  - 🔴 **Rojo**: Respuesta incorrecta seleccionada
+  - 🟡 **Amarillo**: Respuesta correcta cuando se eligió incorrecta
+- Cálculo de resultados finales (correctas/incorrectas)
+- Guardado automático de estadísticas en Firebase
+
+#### QuizScreen (`screens/QuizScreen.js`)
+- **Modo Quiz Rápido**: Pregunta aleatoria de una guía
+- Carga aleatoria de preguntas para práctica rápida
+- Ideal para repaso rápido
+- Guardado de resultados en estadísticas
+
+#### Ver Guía Comunitaria (`screens/Comunidad/ver.js`)
+- Visualización detallada de una guía pública
+- Lista completa de preguntas y respuestas
+- **Botón "Agregar a mis guías"**: Clona la guía al usuario actual
+- Preserva el nombre del creador original
+
+### ⚙️ Pantallas de Configuración y Perfil
+
+#### Settings de Guía (`screens/Home/settings.js`)
+- **Configuración Individual por Guía**:
+  - Editar nombre de la guía
+  - Cambiar visibilidad (pública/privada)
+  - **Notificaciones programadas**:
+    - Activar/desactivar recordatorios
+    - Seleccionar días de la semana
+    - Configurar intervalo de minutos
+  - Eliminar guía
+- Integración con sistema de notificaciones locales
+
+#### Perfil (`screens/profile.js`)
+- **Gestión de Perfil de Usuario**:
+  - Nombre completo
+  - Teléfono
+  - Fecha de nacimiento (selector de fecha)
+- Edición y guardado de datos personales
+- Almacenamiento en Firebase
+
+#### Ajustes Generales (`screens/ajustes.js`)
+- Pantalla de configuración general
+- Actualmente en construcción
+
+### 🔔 Notificaciones (`screens/notificacion.js`)
+- **Sistema de Recordatorios**:
+  - Configuración de permisos de notificación
+  - Programación automática según preferencias del usuario
+  - Canales de notificación para Android
+  - Redirección a guías desde notificaciones
+
+---
+
+## 🧭 Sistema de Navegación
+
+La aplicación utiliza una estructura de navegación jerárquica compuesta por:
+
+### 1. Navegación Raíz (`navigation/RootNavigation.js`)
+```
+RootNavigator
+├── AuthNavigator (Login, Register)
+└── DrawerNavigator (Aplicación principal)
+```
+
+### 2. Navegación por Cajón (`navigation/DrawerNavigation.js`)
+- **Cajón lateral derecho** accesible desde cualquier pantalla principal
+- Opciones:
+  - 👤 Perfil
+  - ⚙️ Ajustes Generales
+  - 🚪 Cerrar Sesión
+
+### 3. Navegación por Pestañas (`navigation/TabNavigation.js`)
+- **Barra inferior** con 4 pestañas:
+  - 🏠 **Home**: Guías personales
+  - ➕ **Crear**: Nueva guía
+  - 📊 **Estadísticas**: Análisis de progreso
+  - 🌍 **Comunidad**: Guías públicas
+- Iconos de Ionicons con colores activos/inactivos
+- Altura adaptativa para dispositivos con notch
+
+### 4. Navegación en Pila (Stacks)
+- **Home Stack** (`navigation/homeStack.js`): Home → Study
+- **Comunidad Stack** (`navigation/comunidadStack.js`): Comunidad → Ver Guía
+- **Settings Stack** (`navigation/settingStack.js`): Ajustes → Detalle de Ajustes
+
+---
+
+## ✨ Funcionalidades Principales
+
+### 📋 Gestión de Guías
+| Función | Descripción |
+|---------|-------------|
+| Crear Guía | Crear guías con nombre, preguntas de 3 opciones y respuesta correcta |
+| Editar Guía | Modificar nombre, visibilidad y configuración |
+| Eliminar Guía | Borrar guía permanentemente |
+| Clonar Guía | Copiar guías de la comunidad a guías personales |
+| Visibilidad | Configurar guía como pública (visible en comunidad) o privada |
+
+### 📚 Modos de Estudio
+| Modo | Descripción |
+|------|-------------|
+| Estudio Completo | Responder todas las preguntas de una guía con retroalimentación visual |
+| Quiz Rápido | Pregunta aleatoria para práctica rápida |
+
+### 📊 Estadísticas y Análisis
+| Función | Descripción |
+|---------|-------------|
+| Seguimiento Diario | Registro de respuestas correctas/incorrectas por fecha |
+| Gráficas | Barras, línea y circular para visualizar progreso |
+| Exportar PDF | Generar y compartir reporte en PDF |
+| Selector de Guía | Ver estadísticas por guía específica |
+
+### 🔔 Sistema de Notificaciones
+| Función | Descripción |
+|---------|-------------|
+| Recordatorios Programados | Notificaciones automáticas según configuración |
+| Días Personalizables | Seleccionar días específicos de la semana |
+| Intervalo Configurable | Establecer frecuencia en minutos |
+| Permisos | Solicitud y gestión de permisos de notificación |
+
+### 🌍 Comunidad
+| Función | Descripción |
+|---------|-------------|
+| Compartir Guías | Hacer guías públicas para la comunidad |
+| Explorar | Ver guías públicas de otros usuarios |
+| Clonar | Copiar guías interesantes a colección personal |
+| Información de Creador | Ver quién creó cada guía pública |
+
+---
+
+## 🎨 Características de Diseño
+
+- **Tema Oscuro**: Interfaz con fondo negro para comodidad visual
+- **Colores Principales**:
+  - 🟠 `#E76F51` (Coral/Naranja): Color de acento y elementos activos
+  - ⚪ `#FFFFFF` (Blanco): Texto principal
+  - ⚫ `#000000` (Negro): Fondos
+  - 🔘 `#9CA3AF` (Gris): Texto secundario e iconos inactivos
+- **Tipografía**: Fuentes claras y legibles con diferentes pesos
+- **Iconos**: Ionicons para consistencia visual
+- **Responsive**: Adaptación a diferentes tamaños de pantalla
+
+---
+
+## ⚙️ Configuración de Firebase
+
+El archivo [`utils/firebaseConfig.js`](utils/firebaseConfig.js) contiene la configuración de Firebase:
+
+```javascript
+// Configuración de Firebase (ejemplo)
+const firebaseConfig = {
+  apiKey: "tu-api-key",
+  authDomain: "tu-proyecto.firebaseapp.com",
+  databaseURL: "https://tu-proyecto-default-rtdb.firebaseio.com",
+  projectId: "tu-proyecto",
+  storageBucket: "tu-proyecto.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "tu-app-id"
+};
+```
+
+**Estructura de la Base de Datos:**
+```
+users/
+  └── {uid}/
+      ├── nombre: string
+      ├── correo: string
+      ├── telefono: string
+      ├── fechaNacimiento: timestamp
+      ├── guias/
+      │   └── {guiaId}/
+      │       ├── nombre: string
+      │       ├── publico: boolean
+      │       ├── notificacion: boolean
+      │       ├── intervalo: number
+      │       ├── dias: array
+      │       ├── creadaEn: timestamp
+      │       ├── clonadaDe: string (opcional)
+      │       ├── preguntas/
+      │       │   └── {preguntaId}/
+      │       │       ├── pregunta: string
+      │       │       ├── a: string
+      │       │       ├── b: string
+      │       │       ├── c: string
+      │       │       └── correcta: string
+      │       └── estadisticas/
+      │           └── {fecha}/
+      │               ├── correctas: number
+      │               └── incorrectas: number
+```
+
+---
+
+## 🚀 Instalación y Uso (Desarrolladores)
+
+### Prerrequisitos
+- Node.js (v18 o superior)
+- npm o yarn
+- Expo CLI (`npm install -g expo-cli`)
+- Cuenta de Firebase
+
+### Pasos de Instalación
+
+1. **Clonar el repositorio**
+   ```bash
+   git clone https://github.com/tu-usuario/edu-tech.git
+   cd edu-tech
+   ```
+
+2. **Instalar dependencias**
+   ```bash
+   npm install
+   ```
+
+3. **Configurar Firebase**
+   - Crear proyecto en [Firebase Console](https://console.firebase.google.com/)
+   - Habilitar Authentication (Email/Password)
+   - Crear Realtime Database
+   - Copiar configuración en `utils/firebaseConfig.js`
+
+4. **Ejecutar la aplicación**
+   ```bash
+   # Modo web
+   npm run web
+
+   # Modo Android (requiere emulador o dispositivo)
+   npm run android
+
+   # Modo iOS (requiere macOS y Xcode)
+   npm run ios
+   ```
+
+### Construcción para Producción
+
+```bash
+# Construir con EAS
+npx eas build --platform android
+npx eas build --platform ios
+
+# O con Expo
+expo build:android
+expo build:ios
+```
+
+---
+
+## 📝 Licencia
+
+Este proyecto es parte de un curso de Desarrollo Full Stack.
+
+---
+
+## 🤝 Contribución
+
+Las contribuciones son bienvenidas. Áreas de mejora potenciales:
+
+- 🎨 Mejoras en la interfaz de usuario
+- 🌐 Soporte multiidioma
+- 🔔 Notificaciones push remotas
+- 📤 Compartir guías mediante código QR
+- ⏱️ Temporizador para modo examen
+- 🏆 Sistema de logros/rachas
+- 🌗 Modo claro/oscuro configurable
+
+---
+
+## 👨‍💻 Desarrolladores
+
+Proyecto desarrollado como parte del **Proyecto Final de Desarrollo Full Stack**.
+
+---
+
+<p align="center">
+  <strong>¡Gracias por usar Edu Tech! 📚✨</strong>
+</p>
