@@ -8,7 +8,8 @@ import {
   Alert,
 } from "react-native";
 import { getDatabase, ref, get, update } from "firebase/database";
-import { auth } from "../utils/firebaseConfig";
+import { auth } from "../../utils/firebaseConfig";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function Study({ route, navigation }) {
   const { guia } = route.params;
@@ -116,7 +117,15 @@ export default function Study({ route, navigation }) {
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.title}>{guia.nombre}</Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>{guia.nombre}</Text>
+
+        <TouchableOpacity
+          onPress={() => navigation.navigate("settings", { guia })}
+        >
+          <Ionicons name="settings-outline" size={24} color={COLORS.accentOrange} />
+        </TouchableOpacity>
+      </View>
 
       {/* 🔥 RESULTADO */}
       {mostrarResultado && (
@@ -198,6 +207,13 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: "800",
     marginBottom: 20,
+  },
+
+  titleRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 25,
   },
 
   resultCard: {

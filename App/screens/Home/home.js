@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { getDatabase, ref, onValue } from "firebase/database";
-import { auth } from "../utils/firebaseConfig";
+import { auth } from "../../utils/firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
 
 export default function Inicio({ navigation }) {

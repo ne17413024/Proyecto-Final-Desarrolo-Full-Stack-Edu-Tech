@@ -1,15 +1,43 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from "react-native";
 import { useRoute } from "@react-navigation/native";
 import { getAuth } from "firebase/auth";
 import { getDatabase, ref, get, update } from "firebase/database";
 
-export default function QuizScreen({navigation}) {
+export default function QuizScreen({ navigation }) {
   const route = useRoute();
-  const { pregunta, guiaId } = route.params;
+  const { guiaId } = route.params;
 
   const auth = getAuth();
   const db = getDatabase();
+
+  const [pregunta, setPregunta] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function cargarPregunta() {
+      const snapshot = await get(
+        ref(db, `users/${auth.currentUser.uid}/guias/${guiaId}/preguntas`)
+      );
+
+      const data = snapshot.val();
+
+      if (!data) {
+        Alert.alert("Esta guía no tiene preguntas");
+        navigation.goBack();
+        return;
+      }
+
+      const preguntasArray = Object.values(data);
+      const random =
+        preguntasArray[Math.floor(Math.random() * preguntasArray.length)];
+
+      setPregunta(random);
+      setLoading(false);
+    }
+
+    cargarPregunta();
+  }, []);
 
   async function guardarResultado(esCorrecta) {
     const user = auth.currentUser;
@@ -29,14 +57,24 @@ export default function QuizScreen({navigation}) {
       malas: !esCorrecta ? actuales.malas + 1 : actuales.malas,
     });
 
-    navigation.navigate("Tabs")
     Alert.alert(esCorrecta ? "✅ Correcto" : "❌ Incorrecto");
 
+    navigation.navigate("Tabs");
   }
 
   function responder(opcion) {
+    if (!pregunta) return;
     const esCorrecta = opcion === pregunta.correcta;
     guardarResultado(esCorrecta);
+  }
+
+  // ⏳ Mientras carga
+  if (loading) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color="#E76F51" />
+      </View>
+    );
   }
 
   return (
@@ -63,6 +101,11 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 25,
     justifyContent: "center",
+  },
+  loader: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   question: {
     fontSize: 20,

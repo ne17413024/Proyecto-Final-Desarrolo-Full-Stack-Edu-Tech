@@ -12,6 +12,7 @@ import {
 import DropDownPicker from "react-native-dropdown-picker";
 import { getDatabase, ref, push } from "firebase/database";
 import { auth } from "../utils/firebaseConfig";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function Agregar() {
   const [nombreGuia, setNombreGuia] = useState("");
@@ -27,6 +28,30 @@ export default function Agregar() {
       open: false,
     },
   ]);
+
+  const eliminarPregunta = (index) => {
+    if (preguntas.length === 1) {
+      Alert.alert("Mínimo 1 pregunta", "Debe existir al menos una pregunta.");
+      return;
+    }
+
+    Alert.alert(
+      "Eliminar pregunta",
+      "¿Estás seguro que quieres eliminar esta pregunta?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: () => {
+            const copia = [...preguntas];
+            copia.splice(index, 1);
+            setPreguntas(copia);
+          },
+        },
+      ]
+    );
+  };
 
   const agregarPregunta = () => {
     setPreguntas([
@@ -136,7 +161,19 @@ export default function Agregar() {
 
       {preguntas.map((item, index) => (
         <View key={index} style={styles.card}>
-          <Text style={styles.subtitulo}>Pregunta {index + 1}</Text>
+
+          <View style={styles.headerPregunta}>
+            <Text style={styles.subtitulo}>
+              Pregunta {index + 1}
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => eliminarPregunta(index)}
+              style={styles.deleteIconButton}
+            >
+              <Ionicons name="trash-outline" size={22} color="#E76F51" />
+            </TouchableOpacity>
+          </View>
 
           <TextInput
             placeholder="Escribe la pregunta"
@@ -341,4 +378,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: 0.4,
   },
+
+  headerPregunta: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+
+  deleteIconButton: {
+    padding: 6,
+    borderRadius: 8,
+    backgroundColor: "rgba(231,111,81,0.1)",
+  },
+
 });

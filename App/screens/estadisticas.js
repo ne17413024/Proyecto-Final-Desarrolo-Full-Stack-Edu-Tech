@@ -6,6 +6,8 @@ import {
   Dimensions,
   ScrollView,
   ActivityIndicator,
+  TouchableOpacity,
+  Alert,
 } from "react-native";
 import DropDownPicker from "react-native-dropdown-picker";
 import {
@@ -16,6 +18,12 @@ import {
 import { getDatabase, ref, onValue } from "firebase/database";
 import { getAuth } from "firebase/auth";
 
+import ViewShot from "react-native-view-shot";
+import { useRef } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import * as Print from "expo-print";
+import * as Sharing from "expo-sharing";
+
 const screenWidth = Dimensions.get("window").width;
 
 export default function Estadisticas() {
@@ -24,6 +32,10 @@ export default function Estadisticas() {
   const [estadisticas, setEstadisticas] = useState({});
   const [loading, setLoading] = useState(true);
 
+  const pieRef = useRef();
+  const barRef = useRef();
+  const lineRef = useRef();
+
   // DropDown states
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(null);
@@ -31,6 +43,48 @@ export default function Estadisticas() {
 
   const auth = getAuth();
   const db = getDatabase();
+
+  const descargarPDF = async () => {
+    if (!hayEstadisticas) {
+      Alert.alert("Sin datos", "No hay estadísticas para descargar.");
+      return;
+    }
+
+    try {
+      // Capturar imágenes
+      const pieImage = await pieRef.current.capture();
+      const barImage = await barRef.current.capture();
+      const lineImage = await lineRef.current.capture();
+
+      const html = `
+        <html>
+          <body style="font-family: Arial; padding: 20px;">
+            <h1>Estadísticas - ${guiaSeleccionada.nombre}</h1>
+
+            <h2>Resumen General</h2>
+            <p><strong>Total Buenas:</strong> ${totalBuenas}</p>
+            <p><strong>Total Malas:</strong> ${totalMalas}</p>
+
+            <h2>Gráfica Buenas vs Malas</h2>
+            <img src="${pieImage}" style="width:100%; margin-bottom:20px;" />
+
+            <h2>Gráfica por Día</h2>
+            <img src="${barImage}" style="width:100%; margin-bottom:20px;" />
+
+            <h2>Progreso</h2>
+            <img src="${lineImage}" style="width:100%;" />
+          </body>
+        </html>
+      `;
+
+      const { uri } = await Print.printToFileAsync({ html });
+
+      await Sharing.shareAsync(uri);
+
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   useEffect(() => {
     const user = auth.currentUser;
@@ -162,86 +216,102 @@ export default function Estadisticas() {
     <ScrollView style={styles.container}>
 
       {/* 🔽 Dropdown */}
-      <View style={{ zIndex: 1000, marginHorizontal: 16, marginTop:15 }}>
-        <DropDownPicker
-          open={open}
-          value={value}
-          items={items}
-          setOpen={setOpen}
-          setValue={setValue}
-          setItems={setItems}
-          placeholder="Selecciona una guía"
-          style={styles.dropdown}
-          dropDownContainerStyle={styles.dropdownContainer}
-          textStyle={{ fontWeight: "600" }}
-        />
+      <View style={styles.topBar}>
+        <View style={{ flex: 1 }}>
+          <DropDownPicker
+            open={open}
+            value={value}
+            items={items}
+            setOpen={setOpen}
+            setValue={setValue}
+            setItems={setItems}
+            placeholder="Selecciona una guía"
+            style={styles.dropdown}
+            dropDownContainerStyle={styles.dropdownContainer}
+            textStyle={{ fontWeight: "600" }}
+          />
+        </View>
+
+        <TouchableOpacity
+          style={styles.downloadButton}
+          onPress={descargarPDF}
+        >
+          <Ionicons name="download-outline" size={22} color="#FFFFFF" />
+        </TouchableOpacity>
       </View>
 
       {/* 🥧 Pie */}
-      <View style={styles.card}>
-        <Text style={styles.chartTitle}>
-          Buenas vs Malas (Total)
-        </Text>
-
-        {hayEstadisticas ? (
-          <PieChart
-            data={pieData}
-            width={screenWidth * 0.9}
-            height={220}
-            chartConfig={chartConfig}
-            accessor="population"
-            backgroundColor="transparent"
-            paddingLeft="15"
-          />
-        ) : (
-          <Text style={styles.emptyText}>
-            Esta guía aún no tiene estadísticas 📊
+      <ViewShot ref={pieRef} options={{ format: "png", quality: 1 }}>
+        <View style={styles.card}>
+          <Text style={styles.chartTitle}>
+            Buenas vs Malas (Total)
           </Text>
-        )}
-      </View>
+
+          {hayEstadisticas ? (
+            <PieChart
+              data={pieData}
+              width={screenWidth * 0.9}
+              height={220}
+              chartConfig={chartConfig}
+              accessor="population"
+              backgroundColor="transparent"
+              paddingLeft="15"
+            />
+          ) : (
+            <Text style={styles.emptyText}>
+              Esta guía aún no tiene estadísticas 📊
+            </Text>
+          )}
+        </View>
+      </ViewShot>
 
       {/* 📊 Barras */}
-      <View style={styles.card}>
-        <Text style={styles.chartTitle}>
-          Buenas y Malas por Día
-        </Text>
-
-        {hayEstadisticas ? (
-          <BarChart
-            data={barData}
-            width={screenWidth * 0.9}
-            height={250}
-            chartConfig={chartConfig}
-            verticalLabelRotation={30}
-            fromZero
-          />
-        ) : (
-          <Text style={styles.emptyText}>
-            No hay registros todavía
+      <ViewShot ref={barRef} options={{ format: "png", quality: 1 }}>  
+        <View style={styles.card}>
+          <Text style={styles.chartTitle}>
+            Buenas y Malas por Día
           </Text>
-        )}
-      </View>
+
+          {hayEstadisticas ? (
+            <BarChart
+              data={barData}
+              width={screenWidth * 0.9}
+              height={250}
+              chartConfig={chartConfig}
+              verticalLabelRotation={30}
+              fromZero
+            />
+          ) : (
+            <Text style={styles.emptyText}>
+              No hay registros todavía
+            </Text>
+          )}
+        </View>
+      </ViewShot>
 
       {/* 📈 Línea */}
-     <View style={styles.card}>
-        <Text style={styles.chartTitle}>
-          Progreso de Buenas por Día
-        </Text>
-
-        {hayEstadisticas ? (
-          <LineChart
-            data={lineData}
-            width={screenWidth * 0.9}
-            height={220}
-            chartConfig={chartConfig}
-            bezier
-          />
-        ) : (
-          <Text style={styles.emptyText}>
-            Aún no hay progreso registrado
+      <ViewShot ref={lineRef} options={{ format: "png", quality: 1 }}> 
+      <View style={styles.card}>
+          <Text style={styles.chartTitle}>
+            Progreso de Buenas por Día
           </Text>
-        )}
-      </View>
+
+          {hayEstadisticas ? (
+            <LineChart
+              data={lineData}
+              width={screenWidth * 0.9}
+              height={220}
+              chartConfig={chartConfig}
+              bezier
+            />
+          ) : (
+            <Text style={styles.emptyText}>
+              Aún no hay progreso registrado
+            </Text>
+          )}
+        </View>
+      </ViewShot>
+
     </ScrollView>
   );
 }
@@ -267,6 +337,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 16,
+    marginTop: 15,
+    zIndex: 1000,
+  },
+
+  downloadButton: {
+    width: 52,
+    height: 52,
+    backgroundColor: COLORS.accentOrange,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 4,
+  },
+
   title: {
     color: COLORS.primaryText,
     fontSize: 26,
@@ -276,10 +364,10 @@ const styles = StyleSheet.create({
   },
 
   dropdown: {
+    flex: 1,
     borderRadius: 16,
     borderColor: "#E2E8F0",
     backgroundColor: "#FFFFFF",
-    marginBottom: 10,
   },
 
   dropdownContainer: {

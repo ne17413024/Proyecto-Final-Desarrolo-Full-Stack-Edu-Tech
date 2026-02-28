@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect  } from "react";
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../utils/firebaseConfig";
+import { sendPasswordResetEmail } from "firebase/auth";
 
 import { onAuthStateChanged } from "firebase/auth"; // para mantener la secion activa despues checar
 
@@ -20,6 +21,17 @@ export default function Login({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // Si ya hay sesión iniciada
+        navigation.replace("MainApp");
+      }
+    });
+
+    return unsubscribe; // Limpia el listener al desmontar
+  }, []);
+
   const showAlert = (title, message) => {
       if (Platform.OS === "web") {
         window.alert(`${title}\n\n${message}`);
@@ -27,6 +39,23 @@ export default function Login({ navigation }) {
         Alert.alert(title, message);
       }
     };
+
+  const handleForgotPassword = async () => {
+    if (!email) {
+      showAlert("Correo requerido", "Ingresa tu correo para recuperar la contraseña");
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      showAlert(
+        "Correo enviado",
+        "Te enviamos un enlace para restablecer tu contraseña"
+      );
+    } catch (error) {
+      showAlert("Error", error.message);
+    }
+  };
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -37,7 +66,6 @@ export default function Login({ navigation }) {
     try {
       setLoading(true);
       await signInWithEmailAndPassword(auth, email, password);
-      navigation.replace("MainApp");
     } catch (error) {
       showAlert("Error", error.message);
     } finally {
@@ -101,9 +129,9 @@ export default function Login({ navigation }) {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => navigation.navigate("Register")}>
+      <TouchableOpacity onPress={handleForgotPassword}>
         <Text style={styles.createAccount}>
-          <Text style={styles.link}>¿olvistaste la contrasella?</Text>
+          <Text style={styles.link}>¿Olvidaste tu contraseña?</Text>
         </Text>
       </TouchableOpacity>
     </View>

@@ -95,12 +95,6 @@ export default function Login({ navigation }) {
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-          <Text style={styles.createAccount}>
-            ¿No tienes cuenta? <Text style={styles.link}>Crear una</Text>
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={() => navigation.navigate("Register")}>
           <Text style={styles.forgot}>
             ¿Olvidaste tu contraseña?
           </Text>

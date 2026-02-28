@@ -10,21 +10,43 @@
 
     
     "splash": {
-      "image": "./assets/icon.png",
+      "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
+
     "ios": {
       "supportsTablet": true
     },
+
     "android": {
+      "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "pan",
+      "package": "com.natananael.snackf7466b9f5954442e9449b0095b11551f",
+      "versionCode": 1,
+
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCyMOtmBQqdj_EWgwpLMw1p16wsAxdFUu8"
+        }
+      },
+
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#FFFFFF"
       },
-      "edgeToEdgeEnabled": true,
-      "package": "com.natananael.snackf7466b9f5954442e9449b0095b11551f"
+
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
     },
+      
     "web": {
       "favicon": "./assets/icon.png"
     },

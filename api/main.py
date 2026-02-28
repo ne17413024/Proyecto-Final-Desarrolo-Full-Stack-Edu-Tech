@@ -1,46 +1,73 @@
 import firebase_admin
-from firebase_admin import credentials, auth
+from firebase_admin import credentials, auth, db
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
 
-# Inicializar Firebase
+# ==============================
+# 🔥 INICIALIZAR FIREBASE
+# ==============================
+
 cred = credentials.Certificate("firebase-key.json")
-firebase_admin.initialize_app(cred)
+
+firebase_admin.initialize_app(cred, {
+    "databaseURL": "https://invitadosbautizo-11e92-default-rtdb.firebaseio.com/"
+})
+
+# ==============================
+# 🚀 INICIALIZAR FASTAPI
+# ==============================
 
 app = FastAPI()
 
 # Configurar CORS
 origins = [
-    "https://avance-proyecto-dfs.netlify.app",  # tu frontend en Netlify
-    "http://localhost:19006",  # si pruebas local
-    # "*"  # opcional: para permitir cualquier dominio (solo para pruebas)
+    "https://avance-proyecto-dfs.netlify.app",
+    "http://localhost:19006",
 ]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],  # permite GET, POST, PUT, DELETE
-    allow_headers=["*"],  # permite todos los headers
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-# Modelo de usuario
+# ==============================
+# 📦 MODELO DE REGISTRO
+# ==============================
+
 class RegisterUser(BaseModel):
+    nombre: str
     email: EmailStr
     password: str
 
-# Ruta para registrar usuario
+# ==============================
+# 👤 REGISTRAR USUARIO
+# ==============================
+
 @app.post("/register")
 def register(user: RegisterUser):
     try:
+        # 1️⃣ Crear usuario en Firebase Auth
         firebase_user = auth.create_user(
             email=user.email,
             password=user.password,
         )
 
+        # 2️⃣ Crear estructura en Realtime Database
+        ref = db.reference(f"users/{firebase_user.uid}")
+
+        ref.set({
+            "nombre": user.nombre,
+            "correo": user.email,
+            "guias": {},
+            "estadisticas": {}
+        })
+
         return {
-            "message": "Usuario creado en Firebase Auth",
+            "message": "Usuario creado en Auth y Realtime Database",
             "uid": firebase_user.uid
         }
 

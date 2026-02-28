@@ -108,17 +108,6 @@ export default function DrawerNavigation({ navigation }) {
         }}
       />
 
-      <Drawer.Screen
-        name="QuizScreen"
-        component={QuizScreen}
-        options={{
-          title: "QuizScreen",
-          drawerIcon: ({ color, size }) => (
-            <Ionicons name="help-circle-outline" size={size} color={color} />
-          ),
-        }}
-      />
-
       {/* LOGOUT */}
       <Drawer.Screen
         name="Logout"

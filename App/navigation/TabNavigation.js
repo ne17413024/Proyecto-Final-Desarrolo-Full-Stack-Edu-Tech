@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import homeStack from "./homeStack";
 import estadisticas from "../screens/estadisticas";
-import comunidad from "../screens/comunidad";
+import comunidadStack from "../navigation/comunidadStack"
 import agregar from "../screens/agregar";
 
 const Tab = createBottomTabNavigator();
@@ -37,7 +37,7 @@ export default function TabNavigation() {
 
           if (route.name === "Home") {
             iconName = focused ? "home" : "home-outline";
-          } else if (route.name === "Agregar") {
+          } else if (route.name === "Crear") {
             iconName = focused ? "add-circle" : "add-circle-outline";
           } else if (route.name === "estadisticas") {
             iconName = focused ? "stats-chart" : "stats-chart-outline";
@@ -60,8 +60,8 @@ export default function TabNavigation() {
     >
       <Tab.Screen name="Home" component={homeStack} />
       <Tab.Screen name="estadisticas" component={estadisticas} />
-      <Tab.Screen name="comunidad" component={comunidad} />
-      <Tab.Screen name="Agregar" component={agregar} />
+      <Tab.Screen name="comunidad" component={comunidadStack} />
+      <Tab.Screen name="Crear" component={agregar} />
     </Tab.Navigator>
   );
 }

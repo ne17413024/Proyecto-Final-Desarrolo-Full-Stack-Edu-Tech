@@ -6,10 +6,11 @@ import {
   ScrollView,
   Alert,
   RefreshControl,
+  TouchableOpacity 
 } from "react-native";
 import { getDatabase, ref, get } from "firebase/database";
 
-export default function Comunidad() {
+export default function Comunidad({ navigation }) {
   const [guiasPublicas, setGuiasPublicas] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -41,6 +42,8 @@ export default function Comunidad() {
             if (guia.publico === true) {
               todasLasGuias.push({
                 id: guiaId,
+                uid: uid, // 🔥 importante
+                nombreCreador: data[uid].nombre || data[uid].correo || "Usuario",
                 ...guia,
               });
             }
@@ -75,15 +78,25 @@ export default function Comunidad() {
         </Text>
       ) : (
         guiasPublicas.map((guia) => (
-          <View key={guia.id} style={styles.guiaCard}>
+          <TouchableOpacity
+            key={guia.id}
+            style={styles.guiaCard}
+            onPress={() =>
+              navigation.navigate("ver", { guia })
+            }
+          >
             <Text style={styles.guiaTitle}>
               {guia.nombre}
             </Text>
 
             <Text style={styles.guiaInfo}>
+              👤 {guia.nombreCreador}
+            </Text>
+
+            <Text style={styles.guiaInfo}>
               📚 {guia.preguntas?.length || 0} preguntas
             </Text>
-          </View>
+          </TouchableOpacity>
         ))
       )}
     </ScrollView>
